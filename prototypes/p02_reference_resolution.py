@@ -17,12 +17,16 @@ def find_undefined_references(equations):
 
 
 # 模擬 P01 未來 Parser 提供的資料
-equations = {
-    "System": ["A", "B"],
-    "A": [],
-    "B": ["C"]
-}
 
-result = find_undefined_references(equations)
+# 模擬 P01 未來 Parser 提供的資料
+if __name__ == "__main__":
+    equations = {
+        "System": ["A", "B"],
+        "A": [],
+        "B": ["C"],
+        "C": []
+    }
 
-print(result)
+    result = find_undefined_references(equations)
+    print(result)
+
