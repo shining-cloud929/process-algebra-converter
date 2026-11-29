@@ -1,32 +1,40 @@
 
+# P02 - Reference Resolution Prototype
+#
+# Check whether referenced equations are defined.
+# This version uses mock data until P01's AST is ready.
+
+
 def find_undefined_references(equations):
     defined = set(equations.keys())
     warnings = []
 
     for equation_name, references in equations.items():
         for ref in references:
+
             if ref not in defined:
                 warnings.append({
                     "code": "UNDEFINED_REFERENCE",
                     "equation": equation_name,
                     "reference": ref,
-                    "severity": "warning"
+                    "severity": "warning",
+                    "message": (
+                        f"Reference '{ref}' used in equation "
+                        f"'{equation_name}' is not defined."
+                    )
                 })
 
     return warnings
 
 
-# 模擬 P01 未來 Parser 提供的資料
-
-# 模擬 P01 未來 Parser 提供的資料
 if __name__ == "__main__":
     equations = {
         "System": ["A", "B"],
         "A": [],
-        "B": ["C"],
-        "C": []
+        "B": ["C"]
     }
 
     result = find_undefined_references(equations)
-    print(result)
 
+    for warning in result:
+        print(warning["message"])
