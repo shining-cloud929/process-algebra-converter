@@ -1,8 +1,9 @@
-
 # P02 - Reference Resolution Prototype
 #
 # Check whether referenced equations are defined.
 # This version uses mock data until P01's AST is ready.
+
+from prototypes.p02_diagnostics import create_diagnostic
 
 
 def find_undefined_references(equations):
@@ -13,16 +14,18 @@ def find_undefined_references(equations):
         for ref in references:
 
             if ref not in defined:
-                warnings.append({
-                    "code": "UNDEFINED_REFERENCE",
-                    "equation": equation_name,
-                    "reference": ref,
-                    "severity": "warning",
-                    "message": (
-                        f"Reference '{ref}' used in equation "
-                        f"'{equation_name}' is not defined."
+                warnings.append(
+                    create_diagnostic(
+                        code="UNDEFINED_REFERENCE",
+                        severity="warning",
+                        message=(
+                            f"Reference '{ref}' used in equation "
+                            f"'{equation_name}' is not defined."
+                        ),
+                        equation=equation_name,
+                        reference=ref
                     )
-                })
+                )
 
     return warnings
 
