@@ -1,4 +1,3 @@
-
 import unittest
 
 from prototypes.p02_sd_rules import classify_sd_construct
@@ -28,6 +27,18 @@ class TestSDRules(unittest.TestCase):
 
     def test_interrupt(self):
         result = classify_sd_construct("interrupt")
+        self.assertEqual(result["status"], "requires_lowering")
+
+    def test_history(self):
+        result = classify_sd_construct("history")
+        self.assertEqual(result["status"], "requires_lowering")
+
+    def test_conditional_join(self):
+        result = classify_sd_construct("conditional_join")
+        self.assertEqual(result["status"], "requires_lowering")
+
+    def test_activity_final(self):
+        result = classify_sd_construct("activity_final")
         self.assertEqual(result["status"], "requires_lowering")
 
     def test_unknown_construct(self):

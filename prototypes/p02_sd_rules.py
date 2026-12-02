@@ -1,12 +1,11 @@
-
-# P02 - SD Conversion Rule Prototype
+# P02 - SD Conversion Rule Classification
 #
-# This prototype classifies process algebra constructs.
-# It does NOT perform behavioral conversion yet.
+# Classifies constructs according to their SD conversion requirements.
+# This module does not perform behavioral conversion.
 
 
 DIRECT_CONSTRUCTS = {
-    "interaction": "Interaction can be used as an SD message.",
+    "interaction": "Interaction can be represented as an SD message.",
     "ref": "Preserve the reference without expanding it.",
     "seq": "Preserve weak sequencing.",
     "strict": "Preserve strict sequencing.",
@@ -32,8 +31,11 @@ LOWERING_CONSTRUCTS = {
     "catch": "Requires exception-handling conversion.",
     "raise": "Requires exception propagation conversion.",
     "pseudo": "Requires pseudostate expansion.",
+    "history": "Requires history-preserving conversion.",
     "fork": "Requires synchronization-aware conversion.",
     "join": "Requires join-condition preservation.",
+    "conditional_join": "Requires conditional synchronization preservation.",
+    "activity_final": "Requires activity-wide termination preservation.",
     "entry": "Requires state entry behavior conversion.",
     "exit": "Requires state exit behavior conversion.",
     "do": "Requires state activity behavior conversion."
@@ -71,15 +73,19 @@ def classify_sd_construct(construct):
 
 if __name__ == "__main__":
     examples = [
+        "interaction",
         "ref",
         "seq",
         "strict",
         "alt",
         "par",
+        "loop",
+        "opt",
         "interrupt",
-        "join"
+        "history",
+        "conditional_join",
+        "activity_final"
     ]
 
     for construct in examples:
-        result = classify_sd_construct(construct)
-        print(result)
+        print(classify_sd_construct(construct))

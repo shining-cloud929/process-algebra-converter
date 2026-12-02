@@ -1,4 +1,3 @@
-
 import unittest
 
 from prototypes.p02_reference_graph import (
@@ -19,13 +18,16 @@ class TestReferenceGraph(unittest.TestCase):
             equations, "System"
         )
 
+        self.assertTrue(result["entry_defined"])
+
         self.assertEqual(
             result["reachable"],
             ["A", "B", "System"]
         )
-        self.assertEqual(
-            result["missing_references"], []
-        )
+
+        self.assertEqual(result["unreachable"], [])
+        self.assertEqual(result["missing_references"], [])
+        self.assertEqual(result["diagnostics"], [])
 
     def test_undefined_reference(self):
         equations = {
@@ -42,6 +44,23 @@ class TestReferenceGraph(unittest.TestCase):
             ["Missing"]
         )
 
+        self.assertEqual(len(result["diagnostics"]), 1)
+
+        diagnostic = result["diagnostics"][0]
+
+        self.assertEqual(
+            diagnostic["code"],
+            "UNDEFINED_REFERENCE"
+        )
+
+        self.assertEqual(
+            diagnostic["severity"],
+            "warning"
+        )
+
+        self.assertEqual(diagnostic["equation"], "A")
+        self.assertEqual(diagnostic["reference"], "Missing")
+
     def test_recursive_reference(self):
         equations = {
             "System": ["System"]
@@ -55,6 +74,8 @@ class TestReferenceGraph(unittest.TestCase):
             result["reachable"],
             ["System"]
         )
+
+        self.assertEqual(result["unreachable"], [])
 
     def test_mutual_recursion(self):
         equations = {
@@ -88,8 +109,26 @@ class TestReferenceGraph(unittest.TestCase):
         )
 
         self.assertEqual(
+            result["unreachable"],
+            ["Unused"]
+        )
+
+        # The graph only checks missing references in reachable equations.
+        self.assertEqual(
             result["missing_references"],
             []
+        )
+
+        diagnostic = result["diagnostics"][0]
+
+        self.assertEqual(
+            diagnostic["code"],
+            "UNREACHABLE_EQUATION"
+        )
+
+        self.assertEqual(
+            diagnostic["severity"],
+            "info"
         )
 
     def test_missing_entry(self):
@@ -102,6 +141,65 @@ class TestReferenceGraph(unittest.TestCase):
         )
 
         self.assertFalse(result["entry_defined"])
+        self.assertEqual(result["reachable"], [])
+        self.assertEqual(result["unreachable"], [])
+
+        self.assertEqual(len(result["diagnostics"]), 1)
+
+        self.assertEqual(
+            result["diagnostics"][0]["code"],
+            "UNDEFINED_ENTRY_EQUATION"
+        )
+
+        self.assertEqual(
+            result["diagnostics"][0]["severity"],
+            "warning"
+        )
+
+    def test_multiple_missing_references(self):
+        equations = {
+            "System": ["MissingA", "MissingB"]
+        }
+
+        result = analyze_reference_graph(
+            equations, "System"
+        )
+
+        self.assertEqual(
+            result["missing_references"],
+            ["MissingA", "MissingB"]
+        )
+
+        self.assertEqual(len(result["diagnostics"]), 2)
+
+    def test_multiple_unreachable_equations(self):
+        equations = {
+            "System": [],
+            "UnusedA": [],
+            "UnusedB": []
+        }
+
+        result = analyze_reference_graph(
+            equations, "System"
+        )
+
+        self.assertEqual(
+            result["unreachable"],
+            ["UnusedA", "UnusedB"]
+        )
+
+        self.assertEqual(len(result["diagnostics"]), 2)
+
+        for diagnostic in result["diagnostics"]:
+            self.assertEqual(
+                diagnostic["code"],
+                "UNREACHABLE_EQUATION"
+            )
+
+            self.assertEqual(
+                diagnostic["severity"],
+                "info"
+            )
 
 
 if __name__ == "__main__":

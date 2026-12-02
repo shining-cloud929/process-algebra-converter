@@ -92,8 +92,33 @@ If equivalent conversion has not been implemented, report an explicit conversion
 
 ## 7. Current Progress
 
-Status: Initial design draft.
+Status: Initial structural conversion prototype implemented.
 
-No SD conversion rules have been implemented or behaviorally verified yet.
+### Implemented Prototype Features
 
-The detailed rules will be reviewed with the team before implementation.
+- Interaction to SD message representation.
+- Weak sequencing preservation.
+- Strict sequencing preservation.
+- Reference preservation without expansion.
+- Alternative structure preservation.
+- Parallel structure preservation.
+- Loop and optional structure preservation.
+- Explicit conversion limitation diagnostics.
+- Unknown construct preservation.
+- Standardized conversion result.
+
+### Not Yet Behaviorally Verified
+
+- Full behavioral equivalence of alternative fragments.
+- Full concurrency and synchronization preservation.
+- Strict ordering across different lifelines.
+- Interrupt cancellation transformation.
+- Exception handling transformation.
+- SMD pseudostate and history transformation.
+- AD conditional join and activity final transformation.
+- Re-parsing of generated Process Algebra equations.
+- Integration with P01's final shared AST.
+
+The current converter uses a documented prototype dictionary format.
+
+The final implementation must use the shared AST or IR agreed by P01, P02, and P03.
