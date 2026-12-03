@@ -1,7 +1,7 @@
 # P02 - Shared Diagnostic Format
 #
 # Provides a consistent dictionary format for P02 diagnostics.
-# This module does not perform validation by itself.
+# Supports the shared SourceSpan interface proposed by P01.
 
 
 VALID_SEVERITIES = {
@@ -18,12 +18,18 @@ def create_diagnostic(
     equation=None,
     reference=None,
     line=None,
-    column=None
+    column=None,
+    source_span=None
 ):
     """
     Create a diagnostic dictionary with a consistent structure.
 
-    Optional fields are kept as None when they are unavailable.
+    source_span:
+        None, or a SourceSpan representation supplied by the caller.
+
+    line and column:
+        Legacy compatibility fields. New AST integration should
+        use source_span instead.
     """
 
     if severity not in VALID_SEVERITIES:
@@ -44,5 +50,26 @@ def create_diagnostic(
         "equation": equation,
         "reference": reference,
         "line": line,
-        "column": column
+        "column": column,
+        "source_span": source_span
     }
+
+
+if __name__ == "__main__":
+    example_span = {
+        "start_line": 1,
+        "start_column": 3,
+        "end_line": 1,
+        "end_column": 12
+    }
+
+    result = create_diagnostic(
+        code="UNDEFINED_REFERENCE",
+        severity="warning",
+        message="Reference 'A' is not defined.",
+        equation="System",
+        reference="A",
+        source_span=example_span
+    )
+
+    print(result)

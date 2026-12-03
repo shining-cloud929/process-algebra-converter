@@ -422,6 +422,38 @@ class TestSDConverter(unittest.TestCase):
         self.assertEqual(result["status"], "converted")
         self.assertEqual(result["equations"], {})
         self.assertEqual(result["diagnostics"], [])
+    def test_source_span_is_preserved_in_diagnostic(self):
+        source_span = {
+            "start_line": 3,
+            "start_column": 5,
+            "end_line": 3,
+            "end_column": 12
+        }
+
+        equations = {
+            "System": {
+                "kind": "ref",
+                "target": "Missing",
+                "source_span": source_span
+            }
+        }
+
+        result = convert_sd(equations)
+
+        diagnostic = result["diagnostics"][0]
+
+        self.assertEqual(
+            diagnostic["code"],
+            "UNRESOLVED_REFERENCE"
+        )
+
+        self.assertEqual(
+            diagnostic["source_span"],
+            source_span
+        )
+
+        self.assertEqual(diagnostic["line"], 3)
+        self.assertEqual(diagnostic["column"], 5)
 
 
 class TestConversionResult(unittest.TestCase):

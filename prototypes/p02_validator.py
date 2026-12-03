@@ -1,7 +1,8 @@
 # P02 - Unified Validator
 #
-# Combines completeness checking and reference graph analysis.
-# This prototype uses mock equation data until P01's AST is ready.
+# Combines completeness checking and optional reference graph analysis.
+# The final input will be ProcessAlgebraProgram after AST integration.
+
 
 from prototypes.p02_completeness_checker import (
     check_completeness
@@ -32,29 +33,35 @@ def _diagnostic_key(diagnostic):
     )
 
 
-def validate(equations, entry):
+def validate(equations, entry=None):
     """
     Run the available P02 validation checks.
 
     Checks:
     1. Reference completeness across all equations.
-    2. Reference graph reachability from the entry equation.
+    2. Reference graph reachability when an entry is provided.
 
-    Returns:
-        A standardized validation result.
+    If entry is None, reachability analysis is skipped.
+    Reference completeness is still checked across all equations.
     """
 
+    # Always inspect references in every defined equation.
     completeness_result = check_completeness(equations)
 
-    graph_result = analyze_reference_graph(
-        equations,
-        entry
+    all_diagnostics = list(
+        completeness_result["diagnostics"]
     )
 
-    all_diagnostics = (
-        completeness_result["diagnostics"]
-        + graph_result["diagnostics"]
-    )
+    # Only run entry-based graph analysis when entry is provided.
+    if entry is not None:
+        graph_result = analyze_reference_graph(
+            equations,
+            entry
+        )
+
+        all_diagnostics.extend(
+            graph_result["diagnostics"]
+        )
 
     diagnostics = []
     seen = set()
@@ -84,15 +91,11 @@ def validate(equations, entry):
 
 if __name__ == "__main__":
     equations = {
-        "System": ["A"],
-        "A": ["B"],
-        "B": [],
-        "Unused": []
+        "A": ["Missing"],
+        "B": []
     }
 
-    result = validate(
-        equations,
-        entry="System"
-    )
+    # No entry is supplied, but all references are still checked.
+    result = validate(equations, entry=None)
 
     print(result)

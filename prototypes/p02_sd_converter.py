@@ -41,6 +41,21 @@ CHILD_FIELDS = {
 }
 
 
+def _span_value(source_span, field):
+    """
+    Read a SourceSpan field from either a dictionary
+    or an object with matching attributes.
+    """
+
+    if source_span is None:
+        return None
+
+    if isinstance(source_span, dict):
+        return source_span.get(field)
+
+    return getattr(source_span, field, None)
+
+
 def _make_diagnostic(
     code,
     severity,
@@ -48,6 +63,32 @@ def _make_diagnostic(
     equation,
     node
 ):
+    source_span = node.get("source_span")
+
+    line = node.get("line")
+    column = node.get("column")
+
+    if source_span is not None:
+        line = _span_value(
+            source_span,
+            "start_line"
+        )
+
+        column = _span_value(
+            source_span,
+            "start_column"
+        )
+
+    return create_diagnostic(
+        code=code,
+        severity=severity,
+        message=message,
+        equation=equation,
+        reference=node.get("target"),
+        line=line,
+        column=column,
+        source_span=source_span
+    )
     return create_diagnostic(
         code=code,
         severity=severity,

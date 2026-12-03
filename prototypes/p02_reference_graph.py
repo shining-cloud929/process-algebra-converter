@@ -1,30 +1,34 @@
 # P02 - Reference Graph Analysis
 #
 # Analyze references between equations.
-# This prototype uses mock data until the shared AST is ready.
+# Entry-based reachability is optional.
+
 
 from prototypes.p02_diagnostics import create_diagnostic
 
 
-def analyze_reference_graph(equations, entry):
+def analyze_reference_graph(equations, entry=None):
     """
-    Analyze the equation reference graph starting from an entry equation.
+    Analyze the equation reference graph.
 
-    Returns:
-        A dictionary containing:
-        - entry_defined
-        - reachable
-        - unreachable
-        - missing_references
-        - diagnostics
+    If entry is None, entry-based reachability analysis is skipped.
 
-    Notes:
-        Only references reachable from the entry equation are included
-        in this graph's missing_references.
-
-        The Completeness Checker separately checks all equations.
+    Reference existence across all equations is handled separately
+    by the Completeness Checker.
     """
 
+    # No entry was provided: do not perform reachability analysis.
+    if entry is None:
+        return {
+            "analysis_performed": False,
+            "entry_defined": None,
+            "reachable": [],
+            "unreachable": [],
+            "missing_references": [],
+            "diagnostics": []
+        }
+
+    # An entry was supplied but does not exist.
     if entry not in equations:
         diagnostic = create_diagnostic(
             code="UNDEFINED_ENTRY_EQUATION",
@@ -36,6 +40,7 @@ def analyze_reference_graph(equations, entry):
         )
 
         return {
+            "analysis_performed": True,
             "entry_defined": False,
             "reachable": [],
             "unreachable": [],
@@ -71,11 +76,8 @@ def analyze_reference_graph(equations, entry):
         set(equations.keys()) - visited
     )
 
-    missing_references = sorted(missing)
-
     diagnostics = []
 
-    # Report undefined references found in the reachable graph.
     for equation_name, reference in sorted(missing_pairs):
         diagnostics.append(
             create_diagnostic(
@@ -90,7 +92,6 @@ def analyze_reference_graph(equations, entry):
             )
         )
 
-    # Unreachable equations are informational, not errors.
     for equation_name in unreachable:
         diagnostics.append(
             create_diagnostic(
@@ -105,10 +106,11 @@ def analyze_reference_graph(equations, entry):
         )
 
     return {
+        "analysis_performed": True,
         "entry_defined": True,
         "reachable": reachable,
         "unreachable": unreachable,
-        "missing_references": missing_references,
+        "missing_references": sorted(missing),
         "diagnostics": diagnostics
     }
 
@@ -121,9 +123,16 @@ if __name__ == "__main__":
         "Unused": []
     }
 
-    result = analyze_reference_graph(
-        equations,
-        entry="System"
+    print(
+        analyze_reference_graph(
+            equations,
+            entry="System"
+        )
     )
 
-    print(result)
+    print(
+        analyze_reference_graph(
+            equations,
+            entry=None
+        )
+    )

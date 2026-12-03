@@ -155,3 +155,52 @@ In particular:
 - AD synchronization and activity termination
 
 These require further semantic rules and integration tests.
+
+## 10. Confirmed Interface Decisions
+
+The following decisions have been agreed with P01.
+
+### Entry Equation
+
+- entry_equation may be None.
+- When entry_equation is None, entry-based reachability analysis is skipped.
+- Undefined references must still be checked across all equations.
+
+### Reference Continuation
+
+- Reference continuation is not fixed as a Reference field yet.
+- Reference and subsequent expressions should remain separately representable.
+- The final structure depends on the confirmed grammar.
+
+### SourceSpan
+
+Diagnostics should preserve the complete SourceSpan:
+
+- start_line
+- start_column
+- end_line
+- end_column
+
+If source location information is unavailable,
+source_span may be None.
+
+### Canonical IR
+
+ProcessAlgebraProgram is the proposed shared Canonical IR
+for all three converters.
+
+Validator and converters will receive ProcessAlgebraProgram
+after formal AST integration.
+
+### P02 Integration
+
+The existing dictionary prototypes will be retained temporarily.
+
+P02 will introduce adapters to connect the prototypes
+to the final shared AST.
+
+The SD Converter output remains an SD-oriented IR.
+It is separate from final Process Algebra text output.
+
+Expression Generator integration remains pending P03's
+formal input and output interface.

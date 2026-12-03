@@ -73,6 +73,37 @@ class TestDiagnostics(unittest.TestCase):
                 severity="warning",
                 message=""
             )
+    def test_source_span_is_preserved(self):
+        source_span = {
+            "start_line": 2,
+            "start_column": 4,
+            "end_line": 2,
+            "end_column": 15
+        }
+
+        result = create_diagnostic(
+            code="UNDEFINED_REFERENCE",
+            severity="warning",
+            message="Reference is not defined.",
+            equation="System",
+            reference="Missing",
+            source_span=source_span
+        )
+
+        self.assertEqual(
+            result["source_span"],
+            source_span
+        )
+
+    def test_source_span_can_be_none(self):
+        result = create_diagnostic(
+            code="UNDEFINED_REFERENCE",
+            severity="warning",
+            message="Reference is not defined.",
+            source_span=None
+        )
+
+        self.assertIsNone(result["source_span"])
 
 
 if __name__ == "__main__":

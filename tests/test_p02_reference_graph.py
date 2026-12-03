@@ -200,6 +200,25 @@ class TestReferenceGraph(unittest.TestCase):
                 diagnostic["severity"],
                 "info"
             )
+    def test_no_entry_skips_reachability_analysis(self):
+        equations = {
+            "A": ["B"],
+            "B": [],
+            "Unused": []
+        }
+
+        result = analyze_reference_graph(
+            equations,
+            entry=None
+        )
+
+        self.assertFalse(result["analysis_performed"])
+        self.assertIsNone(result["entry_defined"])
+
+        self.assertEqual(result["reachable"], [])
+        self.assertEqual(result["unreachable"], [])
+        self.assertEqual(result["missing_references"], [])
+        self.assertEqual(result["diagnostics"], [])
 
 
 if __name__ == "__main__":

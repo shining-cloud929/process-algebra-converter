@@ -155,6 +155,45 @@ class TestUnifiedValidator(unittest.TestCase):
         )
 
         self.assertEqual(len(result["diagnostics"]), 2)
+    def test_no_entry_still_checks_undefined_references(self):
+        equations = {
+            "A": ["Missing"],
+            "B": []
+        }
+
+        result = validate(
+            equations,
+            entry=None
+        )
+
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(len(result["diagnostics"]), 1)
+
+        diagnostic = result["diagnostics"][0]
+
+        self.assertEqual(
+            diagnostic["code"],
+            "UNDEFINED_REFERENCE"
+        )
+
+        self.assertEqual(
+            diagnostic["reference"],
+            "Missing"
+        )
+
+    def test_no_entry_with_defined_references(self):
+        equations = {
+            "A": ["B"],
+            "B": []
+        }
+
+        result = validate(
+            equations,
+            entry=None
+        )
+
+        self.assertEqual(result["status"], "pending")
+        self.assertEqual(result["diagnostics"], [])
 
 
 if __name__ == "__main__":
